@@ -59,7 +59,11 @@ async def channels() -> dict[str, str]:
             # One server the bot was removed from must not hide the others
             logging.warning("Skipping server %s: %s", server_id, error)
             continue
-        names = {c["id"]: c["name"] for c in found if c["type"] in (0, 2, 5)}
+        categories = {c["id"]: c["name"] for c in found if c["type"] == 4}
+        names = {
+            c["id"]: f'{categories[c["parent_id"]]} / {c["name"]}' if c.get("parent_id") in categories else c["name"]
+            for c in found if c["type"] in (0, 2, 5)
+        }
         for t in threads:
             if t["parent_id"] in names or t["parent_id"] in ONLY:
                 names[t["id"]] = f'{names.get(t["parent_id"], "forum")} > {t["name"]}'
